@@ -357,6 +357,7 @@ dependencies = [
  "dust-utils",
  "miette",
  "serde",
+ "tracing",
 ]
 
 [[package]]

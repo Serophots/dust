@@ -18,3 +18,4 @@ bumpalo.workspace = true
 
 serde.workspace = true
 derive_generic_visitor.workspace = true
+tracing.workspace = true

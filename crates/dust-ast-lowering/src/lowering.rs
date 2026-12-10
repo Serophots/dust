@@ -3,12 +3,14 @@ use dust_ctxt::AstLowCtx;
 use dust_hir::{Binary, Block, Call, Expr, Func, FuncExpr, Krate, Let, Literal, Stmt, Unary};
 use miette::{LabeledSpan, Result};
 
+mod module;
 mod resolve;
 
 pub use resolve::*;
+use tracing::instrument;
 use utils::{NodeId, Vec};
 
-use crate::resolve::Namespace::ValueNS;
+use crate::{module::in_module_namespace, resolve::Namespace::ValueNS};
 
 pub struct LowerKrate<'ast, 'hir, 'gcx> {
     pub resolver: ResolverCtx,
@@ -21,15 +23,29 @@ pub struct LowerKrate<'ast, 'hir, 'gcx> {
 }
 
 impl<'ast, 'hir, 'gcx> LowerKrate<'ast, 'hir, 'gcx> {
+    /// Adds a rib to the namespace stack,
+    /// calls f,
+    /// truncates the stack afterwards
     pub fn with_rib<F, T>(&mut self, namespace: Namespace, kind: RibKind, f: F) -> T
     where
         F: FnOnce(&mut Self) -> T,
     {
+        self.with_stack(namespace, |low| {
+            low.resolver.ribs[namespace].push(Rib {
+                bindings: Default::default(),
+                kind,
+            });
+
+            f(low)
+        })
+    }
+
+    /// After f finishes completing, the stack is truncated to the length that it began with.
+    pub fn with_stack<F, T>(&mut self, namespace: Namespace, f: F) -> T
+    where
+        F: FnOnce(&mut Self) -> T,
+    {
         let len = self.resolver.ribs[namespace].len();
-        self.resolver.ribs[namespace].push(Rib {
-            bindings: Default::default(),
-            kind,
-        });
 
         let ret = f(self);
 
@@ -75,54 +91,32 @@ pub fn lower_krate<'ast, 'hir, 'gcx>(
     }))
 }
 
-/// Add a rib to namespace resolution which
-/// identifies all of the items in this module
-fn in_module_namespace<'ast, 'hir, 'gcx, F, T>(
-    module: &'ast dust_ast::Module<'gcx, 'ast>,
-    low: &mut LowerKrate<'ast, 'hir, 'gcx>,
-    f: F,
-) -> Result<T>
-where
-    F: FnOnce(&mut LowerKrate<'ast, 'hir, 'gcx>) -> Result<T>,
-{
-    low.with_rib(ValueNS, RibKind::Module, |low| {
-        for &item in module.items.iter() {
-            let binding = match item.r#type {
-                dust_ast::ItemType::Module(_) => None,
-                dust_ast::ItemType::Use(_) => todo!(),
-                dust_ast::ItemType::Func(func) => Some((func.ident.symbol, Res::Func(func.id))),
-            };
-
-            match binding {
-                Some((symbol, res)) => {
-                    low.last_rib_mut(ValueNS)
-                        .unwrap()
-                        .bindings
-                        .insert(symbol, res);
-                }
-                None => {}
-            }
-        }
-
-        f(low)
-    })
-}
-
+#[instrument(fields(module.ident), skip_all, ret)]
 fn lower_module<'ast, 'hir, 'gcx>(
     module: &'ast dust_ast::Module<'gcx, 'ast>,
     low: &mut LowerKrate<'ast, 'hir, 'gcx>,
 ) -> Result<()> {
+    // Ultimately we're lowering functions into bytecode.
+    // Functions may refer to other functions:
+    // 1. Populate the namespace with the signatures of the other functions
+    // 2. Lower each function in any order.
+
     in_module_namespace(module, low, |low| {
+        // Having mapped the namespace
+        // we can lower the functions & submodules
         for &item in module.items.iter() {
             match item.r#type {
                 dust_ast::ItemType::Module(module) => {
                     lower_module(module, low)?;
                 }
                 dust_ast::ItemType::Func(ast_func) => {
+                    tracing::info!(?ast_func.ident, "lowering function");
                     let hir_func = lower_func(ast_func, low)?;
                     low.funcs.insert(ast_func.id, hir_func);
                 }
-                dust_ast::ItemType::Use(_) => todo!(),
+                dust_ast::ItemType::Use(_) => {
+                    // Module namespace has already been explored - nothing to do here
+                }
             }
         }
 
