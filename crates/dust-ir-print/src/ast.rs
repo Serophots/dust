@@ -91,8 +91,8 @@ impl<'a, 'b> SourceLabeller for &Expr<'a, 'b> {
             Expr::Call(call_expression) => call_expression.label(labels),
             Expr::Path(path) => path.label(labels),
             Expr::Block(block) => block.label(labels),
-            Expr::If => todo!(),
-            Expr::Loop => todo!(),
+            Expr::If(r#if) => todo!(),
+            Expr::Loop(r#loop) => todo!(),
             Expr::Binary(_) => {}
             Expr::Unary(_) => {}
             Expr::Literal(_) => {}

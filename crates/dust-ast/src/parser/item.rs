@@ -17,7 +17,7 @@ use crate::{Block, Parser, Path};
 /// mod ident { items }
 /// or
 /// the root "module" created for each file
-#[derive(Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Clone, PartialEq, serde::Serialize)]
 pub struct Module<'gcx, 'ast> {
     pub ident: Symbol,
     pub ident_span: Option<SourceSpan>,
@@ -46,7 +46,7 @@ impl<'gcx, 'ast> core::fmt::Debug for Module<'gcx, 'ast> {
     }
 }
 
-#[derive(Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Clone, PartialEq, serde::Serialize)]
 pub struct Item<'gcx, 'ast> {
     pub vis: Option<Visibility>,
     pub r#type: ItemType<'gcx, 'ast>,
@@ -62,7 +62,7 @@ impl<'gcx, 'ast> core::fmt::Debug for Item<'gcx, 'ast> {
     }
 }
 
-#[derive(Copy, Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Copy, Clone, PartialEq, serde::Serialize)]
 pub enum ItemType<'gcx, 'ast> {
     Module(&'ast Module<'gcx, 'ast>),
     Func(&'ast Func<'gcx, 'ast>),
@@ -79,7 +79,7 @@ impl<'gcx, 'ast> core::fmt::Debug for ItemType<'gcx, 'ast> {
     }
 }
 
-#[derive(Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Clone, PartialEq, serde::Serialize)]
 pub struct Visibility {
     pub r#type: VisibilityType,
     pub span: SourceSpan,
@@ -91,12 +91,12 @@ impl core::fmt::Debug for Visibility {
     }
 }
 
-#[derive(Debug, Copy, Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Debug, Copy, Clone, PartialEq, serde::Serialize)]
 pub enum VisibilityType {
     Pub,
 }
 
-#[derive(Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Clone, PartialEq, serde::Serialize)]
 pub struct Use<'ast> {
     pub path: &'ast Path<'ast>,
     pub span: SourceSpan,
@@ -108,7 +108,7 @@ impl<'ast> core::fmt::Debug for Use<'ast> {
     }
 }
 
-#[derive(Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Clone, PartialEq, serde::Serialize)]
 pub struct Func<'gcx, 'ast> {
     pub ident: Ident,
     pub block: &'ast Block<'gcx, 'ast>,

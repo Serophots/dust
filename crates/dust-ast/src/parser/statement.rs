@@ -18,7 +18,7 @@ use utils::{Box, Ident, TokenKind, combine_src};
 
 use crate::{Item, Parser, parser::Expr};
 
-#[derive(Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Clone, PartialEq, serde::Serialize)]
 pub struct Block<'gcx, 'ast> {
     #[serde(with = "utils::boxed_slice_serialize_with")]
     pub stmts: Box<'ast, [&'ast Stmt<'gcx, 'ast>]>,
@@ -35,7 +35,7 @@ impl<'gcx, 'ast> core::fmt::Debug for Block<'gcx, 'ast> {
     }
 }
 
-#[derive(Copy, Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Copy, Clone, PartialEq, serde::Serialize)]
 pub enum Stmt<'gcx, 'ast> {
     Item(&'ast Item<'gcx, 'ast>),
     Let(&'ast Let<'gcx, 'ast>),
@@ -52,7 +52,7 @@ impl<'gcx, 'ast> core::fmt::Debug for Stmt<'gcx, 'ast> {
     }
 }
 
-#[derive(Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Clone, PartialEq, serde::Serialize)]
 pub struct Let<'gcx, 'ast> {
     pub ident: Ident,
     pub expr: Option<&'ast Expr<'gcx, 'ast>>,
@@ -136,8 +136,9 @@ impl<'gcx, 'ast> Parser<'gcx, 'ast> {
                                     }
                                 }
                             }
-                            Expr::If | Expr::Loop => {
+                            Expr::If(..) | Expr::Loop(..) => {
                                 // Semicolon not necessary? ish
+                                todo!()
                             }
                         }
 

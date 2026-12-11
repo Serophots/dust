@@ -254,8 +254,8 @@ fn lower_expr<'ast, 'hir, 'gcx>(
         dust_ast::Expr::Block(block) => Expr::Block(lower_block(block, low)?),
         dust_ast::Expr::Call(call) => Expr::Call(lower_call(call, low)?),
         dust_ast::Expr::Assign => todo!(),
-        dust_ast::Expr::If => todo!(),
-        dust_ast::Expr::Loop => todo!(),
+        dust_ast::Expr::If(r#if) => todo!(),
+        dust_ast::Expr::Loop(r#loop) => todo!(),
     }))
 }
 

@@ -21,7 +21,6 @@ pub use token::*;
     Default,
     Debug,
     serde::Serialize,
-    derive_generic_visitor::Drive,
     derive_more::Add,
     derive_more::AddAssign,
 )]

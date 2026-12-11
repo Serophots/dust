@@ -1,23 +1,7 @@
-mod add;
-
 fn main(n) {
-    let five = 5;
-
-    let one = sub::sub(five,3);
-
-    let two = sub::but_add::add(five, 3);
-
-    one + two
-}
-
-mod sub {
-    mod but_add {
-        fn add(a,b) {
-            a + 2 * b
-        }
-    }
-
-    fn sub(a,b) {
-        a - 2 * b
+    if true {
+        5 + 3
+    } else {
+        5 - 3
     }
 }

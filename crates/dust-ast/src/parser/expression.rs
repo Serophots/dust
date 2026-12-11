@@ -5,7 +5,7 @@ use utils::{BinaryOp, Box, Ident, Lit, TokenKind, UnaryOp, combine_src};
 use crate::{Block, Parser};
 
 /// Expression
-#[derive(Copy, Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Copy, Clone, PartialEq, serde::Serialize)]
 pub enum Expr<'gcx, 'ast> {
     Call(&'ast Call<'gcx, 'ast>),
     Binary(&'ast Binary<'gcx, 'ast>),
@@ -14,8 +14,8 @@ pub enum Expr<'gcx, 'ast> {
     Literal(&'ast Literal<'ast>),
     Assign,
     Block(&'ast Block<'gcx, 'ast>),
-    If,
-    Loop,
+    If(&'ast IfExpr<'gcx, 'ast>),
+    Loop(&'ast LoopExpr<'gcx, 'ast>),
 }
 
 impl<'gcx, 'ast> core::fmt::Debug for Expr<'gcx, 'ast> {
@@ -28,8 +28,8 @@ impl<'gcx, 'ast> core::fmt::Debug for Expr<'gcx, 'ast> {
             Self::Path(arg0) => arg0.fmt(f),
             Self::Block(arg0) => arg0.fmt(f),
             Self::Assign => todo!(),
-            Self::If => todo!(),
-            Self::Loop => todo!(),
+            Self::If(arg0) => arg0.fmt(f),
+            Self::Loop(arg0) => arg0.fmt(f),
         }
     }
 }
@@ -41,8 +41,8 @@ impl<'gcx, 'ast> Expr<'gcx, 'ast> {
             Expr::Call(call_expr) => call_expr.span,
             Expr::Path(path) => path.span,
             Expr::Block(block) => block.span,
-            Expr::If => todo!(),
-            Expr::Loop => todo!(),
+            Expr::If(r#if) => r#if.span,
+            Expr::Loop(r#loop) => r#loop.span,
             Expr::Binary(binary) => binary.span,
             Expr::Unary(unary) => unary.span,
             Expr::Literal(literal) => literal.span,
@@ -50,7 +50,7 @@ impl<'gcx, 'ast> Expr<'gcx, 'ast> {
     }
 }
 
-#[derive(PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(PartialEq, serde::Serialize)]
 pub struct Literal<'ast> {
     pub lit: &'ast Lit,
     pub span: SourceSpan,
@@ -62,7 +62,7 @@ impl<'ast> core::fmt::Debug for Literal<'ast> {
     }
 }
 
-#[derive(PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(PartialEq, serde::Serialize)]
 pub struct Binary<'gcx, 'ast> {
     pub lhs: &'ast Expr<'gcx, 'ast>,
     pub rhs: &'ast Expr<'gcx, 'ast>,
@@ -80,7 +80,7 @@ impl<'gcx, 'ast> core::fmt::Debug for Binary<'gcx, 'ast> {
     }
 }
 
-#[derive(PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(PartialEq, serde::Serialize)]
 pub struct Unary<'gcx, 'ast> {
     pub expr: &'ast Expr<'gcx, 'ast>,
     pub op: UnaryOp,
@@ -96,7 +96,7 @@ impl<'gcx, 'ast> core::fmt::Debug for Unary<'gcx, 'ast> {
     }
 }
 
-#[derive(PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(PartialEq, serde::Serialize)]
 pub struct Path<'ast> {
     #[serde(with = "utils::boxed_slice_serialize_with")]
     pub cmpts: Box<'ast, [Ident]>,
@@ -147,7 +147,7 @@ impl<'ast> core::fmt::Debug for Path<'ast> {
     }
 }
 
-#[derive(Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Clone, PartialEq, serde::Serialize)]
 pub struct Call<'gcx, 'ast> {
     pub expr: &'ast Expr<'gcx, 'ast>,
     #[serde(with = "utils::boxed_slice_serialize_with")]
@@ -158,6 +158,38 @@ pub struct Call<'gcx, 'ast> {
 impl<'gcx, 'ast> core::fmt::Debug for Call<'gcx, 'ast> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_tuple("Call").field(&self.expr).finish()
+    }
+}
+
+#[derive(Clone, PartialEq, serde::Serialize)]
+pub struct IfExpr<'gcx, 'ast> {
+    pub cond: &'ast Expr<'gcx, 'ast>,
+    pub block: &'ast Block<'gcx, 'ast>,
+    pub span: SourceSpan,
+}
+
+impl<'gcx, 'ast> core::fmt::Debug for IfExpr<'gcx, 'ast> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("If")
+            .field("cond", &self.cond)
+            .field("block", &self.block)
+            .finish()
+    }
+}
+
+#[derive(Clone, PartialEq, serde::Serialize)]
+pub struct LoopExpr<'gcx, 'ast> {
+    pub cond: Option<&'ast Expr<'gcx, 'ast>>,
+    pub block: &'ast Block<'gcx, 'ast>,
+    pub span: SourceSpan,
+}
+
+impl<'gcx, 'ast> core::fmt::Debug for LoopExpr<'gcx, 'ast> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Loop")
+            .field("cond", &self.cond)
+            .field("block", &self.block)
+            .finish()
     }
 }
 
@@ -191,12 +223,31 @@ where
         }))
     }
 
-    fn if_expr(&mut self, _ctx: AstCtx<'ast, 'gcx>) -> Result<&'ast Expr<'gcx, 'ast>> {
-        todo!()
+    fn if_expr(&mut self, ctx: AstCtx<'ast, 'gcx>) -> Result<&'ast Expr<'gcx, 'ast>> {
+        let r#if = self.expect_token(TokenKind::If)?;
+        let cond = self.expr(ctx)?;
+        let block = self.block(ctx)?;
+
+        Ok(ctx.arena.alloc(Expr::If(ctx.arena.alloc(IfExpr {
+            cond,
+            block,
+            span: combine_src(r#if.span, block.span),
+        }))))
     }
 
-    fn loop_expr(&mut self, _ctx: AstCtx<'ast, 'gcx>) -> Result<&'ast Expr<'gcx, 'ast>> {
-        todo!()
+    fn loop_expr(&mut self, ctx: AstCtx<'ast, 'gcx>) -> Result<&'ast Expr<'gcx, 'ast>> {
+        let r#loop = self.expect_token(TokenKind::Loop)?;
+        let cond = match self.first_token_kind() {
+            Some(TokenKind::LeftBrace) => None,
+            _ => Some(self.expr(ctx)?),
+        };
+        let block = self.block(ctx)?;
+
+        Ok(ctx.arena.alloc(Expr::Loop(ctx.arena.alloc(LoopExpr {
+            cond,
+            block,
+            span: combine_src(r#loop.span, block.span),
+        }))))
     }
 
     fn assign_expr(&mut self, _ctx: AstCtx<'ast, 'gcx>) -> Result<&'ast Expr<'gcx, 'ast>> {

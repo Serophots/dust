@@ -57,7 +57,7 @@ pub enum TokenKind {
     Ident(Symbol),
 }
 
-#[derive(PartialEq, Eq, Hash, Copy, Clone, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(PartialEq, Eq, Hash, Copy, Clone, serde::Serialize)]
 pub struct Ident {
     pub symbol: Symbol,
     pub span: SourceSpan,

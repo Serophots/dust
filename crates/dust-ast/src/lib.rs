@@ -9,13 +9,10 @@ use utils::{Box, Symbol};
 mod parser;
 mod simplify;
 
-pub mod visitors;
-
 #[cfg(test)]
 mod tests;
 
 pub use parser::*;
-pub use visitors::Visitor;
 
 /// A crate at the AST level.
 /// The root file is represented by a top level module,

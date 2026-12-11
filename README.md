@@ -19,13 +19,11 @@ I'm writing Dust into these various representations to allow myself to experimen
 
 - `dust-lexer` lexes text into a stream of basic `TokenKind`s
 - `dust-ast` parses this stream into an abstract syntax tree
+  - pull in other `.dst` files as modules
 - `dust-hir` parses the ast into a high level intermediate representation:
-  - name & visibility resolution (variables, functions)
-  - collate referenced dust (`.dst`) files
-  - expand syntactic sugar
+  - name resolution (variables, functions, modules) is completed during lowering AST -> HIR
 - `dust-byt-comp` compiles the HIR into bytecode.
-
-- `dust-byt-intrepret` interprets bytecode chunks
+- `dust-byt-intrepret` interprets bytecode.
 
 The two binary targets tie this chain of internal crates into a command line interface:
 - `dust` provides all dust language functionality (compiling & interpretting)
@@ -34,7 +32,7 @@ The two binary targets tie this chain of internal crates into a command line int
 Each intermediate representation exhibits its own memory arena, and symbols are globally interned along the way.
 
 ### Bytecode
-I'm implementing Dust with a register-based bytecode virtual machine, heavily inspired by Lua 5.0
+I'm implementing Dust with a register-based bytecode virtual machine, heavily inspired by Lua 5.0 with Rust inspired syntax.
 
 
 ## Sources:

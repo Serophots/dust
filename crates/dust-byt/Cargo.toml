@@ -11,6 +11,5 @@ dust-ctxt.workspace = true
 utils.workspace = true
 
 serde.workspace = true
-derive_generic_visitor.workspace = true
 num_enum.workspace = true
 colored.workspace = true

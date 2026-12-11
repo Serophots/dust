@@ -119,7 +119,7 @@ impl<'ast, 'hir, 'gcx> ResolverCtx {
 }
 
 /// A namespace resolution
-#[derive(Copy, Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive)]
+#[derive(Copy, Clone, PartialEq, serde::Serialize)]
 pub enum Res {
     /// Local variable or function parameter.
     /// The ident span must point to the defining site

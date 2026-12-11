@@ -8,7 +8,6 @@ use crate::Symbol;
     // NOT EQ  but &Lit can be :>
     PartialOrd,
     serde::Serialize,
-    derive_generic_visitor::Drive,
 )]
 pub enum Lit {
     Number(f64),
@@ -75,9 +74,7 @@ impl Lit {
     }
 }
 
-#[derive(
-    Debug, Copy, Clone, PartialEq, Eq, Hash, serde::Serialize, derive_generic_visitor::Drive,
-)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 pub enum BinaryOp {
     Add,
     Sub,
@@ -93,9 +90,7 @@ pub enum BinaryOp {
     Or,
 }
 
-#[derive(
-    Debug, Copy, Clone, PartialEq, Eq, Hash, serde::Serialize, derive_generic_visitor::Drive,
-)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 pub enum UnaryOp {
     Negate,
     Not,
