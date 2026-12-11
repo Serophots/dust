@@ -1,7 +1,7 @@
 fn main(n) {
-    if true {
+    let piss = if true {
         5 + 3
-    } else {
-        5 - 3
-    }
+    };
+
+    piss
 }

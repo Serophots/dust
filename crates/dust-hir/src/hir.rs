@@ -90,8 +90,8 @@ pub enum Expr<'hir> {
     Local(Ident),
     Func(&'hir FuncExpr),
     Block(&'hir Block<'hir>),
-    If,
-    Loop,
+    If(&'hir IfExpr<'hir>),
+    Loop(&'hir LoopExpr<'hir>),
 }
 
 impl<'hir> core::fmt::Debug for Expr<'hir> {
@@ -105,8 +105,8 @@ impl<'hir> core::fmt::Debug for Expr<'hir> {
             Expr::Local(arg0) => f.debug_tuple("Local").field(&arg0).finish(),
             Expr::Func(arg0) => f.debug_tuple("Func").field(arg0).finish(),
             Expr::Block(arg0) => arg0.fmt(f),
-            Expr::If => todo!(),
-            Expr::Loop => todo!(),
+            Expr::If(arg0) => arg0.fmt(f),
+            Expr::Loop(arg0) => arg0.fmt(f),
         }
     }
 }
@@ -182,6 +182,38 @@ impl<'hir> core::fmt::Debug for Unary<'hir> {
         f.debug_struct("Unary")
             .field("op", &self.op)
             .field("expr", self.expr)
+            .finish()
+    }
+}
+
+#[derive(Clone, PartialEq, serde::Serialize)]
+pub struct IfExpr<'hir> {
+    pub cond: &'hir Expr<'hir>,
+    pub block: &'hir Block<'hir>,
+    pub span: SourceSpan,
+}
+
+impl<'hir> core::fmt::Debug for IfExpr<'hir> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("IfExpr")
+            .field("cond", &self.cond)
+            .field("block", &self.block)
+            .finish()
+    }
+}
+
+#[derive(Clone, PartialEq, serde::Serialize)]
+pub struct LoopExpr<'hir> {
+    pub cond: Option<&'hir Expr<'hir>>,
+    pub block: &'hir Block<'hir>,
+    pub span: SourceSpan,
+}
+
+impl<'hir> core::fmt::Debug for LoopExpr<'hir> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LoopExpr")
+            .field("cond", &self.cond)
+            .field("block", &self.block)
             .finish()
     }
 }

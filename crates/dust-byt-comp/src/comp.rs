@@ -179,8 +179,8 @@ impl<'hir, 'byt> CompileFunc<'hir, 'byt> {
                 ));
             }
             Expr::Block(block) => self.comp_block(block)?,
-            Expr::If => todo!(),
-            Expr::Loop => todo!(),
+            Expr::If(r#if) => todo!(),
+            Expr::Loop(r#loop) => todo!(),
         })
     }
 

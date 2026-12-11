@@ -124,7 +124,11 @@ fn print_expr(expr: Expr, ctx: GblCtxt) {
         Expr::Block(block) => {
             print_block(block, ctx);
         }
-        Expr::If => {}
-        Expr::Loop => {}
+        Expr::If(r#if) => {
+            todo!()
+        }
+        Expr::Loop(r#loop) => {
+            todo!()
+        }
     }
 }

@@ -2,7 +2,9 @@
 
 use ahash::HashMap;
 use dust_ctxt::AstLowCtx;
-use dust_hir::{Binary, Block, Call, Expr, Func, FuncExpr, Krate, Let, Literal, Stmt, Unary};
+use dust_hir::{
+    Binary, Block, Call, Expr, Func, FuncExpr, IfExpr, Krate, Let, Literal, LoopExpr, Stmt, Unary,
+};
 use miette::{LabeledSpan, Result};
 
 mod resolve;
@@ -253,9 +255,9 @@ fn lower_expr<'ast, 'hir, 'gcx>(
         dust_ast::Expr::Literal(literal) => Expr::Literal(lower_literal(literal, low)?),
         dust_ast::Expr::Block(block) => Expr::Block(lower_block(block, low)?),
         dust_ast::Expr::Call(call) => Expr::Call(lower_call(call, low)?),
+        dust_ast::Expr::If(r#if) => Expr::If(lower_if(r#if, low)?),
+        dust_ast::Expr::Loop(r#loop) => Expr::Loop(lower_loop(r#loop, low)?),
         dust_ast::Expr::Assign => todo!(),
-        dust_ast::Expr::If(r#if) => todo!(),
-        dust_ast::Expr::Loop(r#loop) => todo!(),
     }))
 }
 
@@ -324,4 +326,26 @@ fn lower_path<'ast, 'hir, 'gcx>(
     };
 
     Ok(expr)
+}
+
+fn lower_if<'ast, 'hir, 'gcx>(
+    r#if: &'ast dust_ast::IfExpr<'gcx, 'ast>,
+    low: &mut LowerKrate<'ast, 'hir, 'gcx>,
+) -> Result<&'hir IfExpr<'hir>> {
+    Ok(low.ctx.hir_arena.alloc(IfExpr {
+        cond: lower_expr(r#if.cond, low)?,
+        block: lower_block(r#if.block, low)?,
+        span: r#if.span,
+    }))
+}
+
+fn lower_loop<'ast, 'hir, 'gcx>(
+    r#loop: &'ast dust_ast::LoopExpr<'gcx, 'ast>,
+    low: &mut LowerKrate<'ast, 'hir, 'gcx>,
+) -> Result<&'hir LoopExpr<'hir>> {
+    Ok(low.ctx.hir_arena.alloc(LoopExpr {
+        cond: r#loop.cond.map(|cond| lower_expr(cond, low)).transpose()?,
+        block: lower_block(r#loop.block, low)?,
+        span: r#loop.span,
+    }))
 }

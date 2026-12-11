@@ -138,6 +138,7 @@ impl<'gcx, 'ast> Parser<'gcx, 'ast> {
                             }
                             Expr::If(..) | Expr::Loop(..) => {
                                 // Semicolon not necessary? ish
+                                let _semi = parser.expect_token(TokenKind::Semicolon).ok()?;
                                 todo!()
                             }
                         }
