@@ -2,6 +2,10 @@ use ahash::{HashMap, HashMapExt};
 use dust_ctxt::GblCtxt;
 use utils::{Ident, NodeId, Symbol};
 
+mod module;
+
+pub use module::in_module_namespace;
+
 #[derive(Copy, Clone)]
 pub enum Namespace {
     /// Functions, consts, statics, local variables
@@ -138,5 +142,24 @@ impl core::fmt::Debug for Res {
             Res::Local(arg0) => f.debug_tuple("Local").field(arg0).finish(),
             Res::Func(arg0) => f.debug_tuple("Func").field(arg0).finish(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+
+    #[test]
+    fn test_resolver() {
+        // let () = create_and_enter_global_ctxt(|ctx| {
+        //     let () = create_and_enter_ast_ctxt(ctx, |ctx| {
+        let lexer_test_script = include_str!("../../../assets/tests/resolver/resolver.dst");
+        //         let lexer = Lexer::new(lexer_test_script, ctx);
+        //         let tokens = lexer.map(|t| t.unwrap()).collect::<Vec<_>>();
+
+        //         insta::assert_json_snapshot!(tokens);
+        //     });
+        // });
+
+        // TODO
     }
 }

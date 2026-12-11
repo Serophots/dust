@@ -5,14 +5,13 @@ use dust_ctxt::AstLowCtx;
 use dust_hir::{Binary, Block, Call, Expr, Func, FuncExpr, Krate, Let, Literal, Stmt, Unary};
 use miette::{LabeledSpan, Result};
 
-mod module;
 mod resolve;
 
 pub use resolve::*;
 use tracing::instrument;
 use utils::{NodeId, Vec};
 
-use crate::{module::in_module_namespace, resolve::Namespace::ValueNS};
+use crate::resolve::Namespace::ValueNS;
 
 pub struct LowerKrate<'ast, 'hir, 'gcx> {
     pub resolver: ResolverCtx,
