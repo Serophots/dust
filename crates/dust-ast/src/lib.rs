@@ -17,8 +17,8 @@ mod tests;
 pub use parser::*;
 pub use visitors::Visitor;
 
-/// Many files are parsed into one large AST tree
-/// which constitutes a Krate.
+/// An AST level crate:
+/// A collection of files parsed as AST making up a project
 #[derive(PartialEq, serde::Serialize)]
 pub struct Krate<'gcx, 'ast> {
     pub root: &'ast mut Module<'gcx, 'ast>,

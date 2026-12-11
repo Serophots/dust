@@ -1,3 +1,5 @@
+#![feature(iter_intersperse)]
+
 use ahash::HashMap;
 use dust_ctxt::AstLowCtx;
 use dust_hir::{Binary, Block, Call, Expr, Func, FuncExpr, Krate, Let, Literal, Stmt, Unary};
@@ -141,7 +143,7 @@ fn lower_func<'ast, 'hir, 'gcx>(
             low.last_rib_mut(ValueNS)
                 .unwrap()
                 .bindings
-                .insert(arg.symbol, Res::Local(arg));
+                .insert(Box::from([arg.symbol]), Res::Local(arg));
         }
 
         lower_block(func.block, low)
@@ -213,7 +215,8 @@ fn lower_let<'ast, 'hir, 'gcx>(
         .transpose()?;
 
     low.resolver.push_rib(ValueNS, RibKind::Normal, |rib| {
-        rib.bindings.insert(ident.symbol, Res::Local(ident));
+        rib.bindings
+            .insert(Box::from([ident.symbol]), Res::Local(ident));
     });
 
     Ok(low.ctx.hir_arena.alloc(Let {
@@ -294,32 +297,32 @@ fn lower_path<'ast, 'hir, 'gcx>(
     path: &'ast dust_ast::Path<'ast>,
     low: &mut LowerKrate<'ast, 'hir, 'gcx>,
 ) -> Result<Expr<'hir>> {
-    Ok(match path.try_into_ident() {
-        // The path is length 1
-        Some(ident) => {
-            let res = low.resolver.resolve_ident(ident, ValueNS).ok_or_else(|| {
-                miette::miette!(
-                    labels = vec![LabeledSpan::at(ident.span, "identifier")],
-                    "{}\n\n{}",
-                    "failed to resolve identifier in the value namespace",
-                    format!(
-                        "value namespace: {:?}",
-                        low.resolver.inspect_namespace(ValueNS, low.ctx.gcx)
-                    )
-                )
-                .with_source_code(low.module.source.to_owned())
-            })?;
+    let cmpts = path
+        .cmpts
+        .iter()
+        .map(|ident| ident.symbol)
+        .collect::<Box<_>>();
 
-            match res {
-                Res::Local(ident) => Expr::Local(ident),
-                Res::Func(node_id) => Expr::Func(low.ctx.hir_arena.alloc(FuncExpr {
-                    span: path.span,
-                    node_id,
-                })),
-            }
-        }
-        None => {
-            todo!()
-        }
-    })
+    let res = low.resolver.resolve(&cmpts, ValueNS).ok_or_else(|| {
+        miette::miette!(
+            labels = vec![LabeledSpan::at(path.span, "identifier")],
+            "{}\n\n{}",
+            "failed to resolve identifier in the value namespace",
+            format!(
+                "value namespace: {:?}",
+                low.resolver.inspect_namespace(ValueNS, low.ctx.gcx)
+            )
+        )
+        .with_source_code(low.module.source.to_owned())
+    })?;
+
+    let expr = match res {
+        Res::Local(ident) => Expr::Local(ident),
+        Res::Func(node_id) => Expr::Func(low.ctx.hir_arena.alloc(FuncExpr {
+            span: path.span,
+            node_id,
+        })),
+    };
+
+    Ok(expr)
 }

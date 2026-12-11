@@ -47,7 +47,7 @@ impl<T> core::ops::IndexMut<Namespace> for ForNamespaces<T> {
 /// bindings change. I.e. a let statement, any sort
 /// of block.
 pub struct Rib {
-    pub bindings: HashMap<Symbol, Res>,
+    pub bindings: HashMap<Box<[Symbol]>, Res>,
     pub kind: RibKind,
 }
 
@@ -81,11 +81,11 @@ impl<'ast, 'hir, 'gcx> ResolverCtx {
         self.ribs[namespace].push(rib);
     }
 
-    pub fn resolve_ident(&mut self, ident: Ident, namespace: Namespace) -> Option<Res> {
+    pub fn resolve(&mut self, path: &[Symbol], namespace: Namespace) -> Option<Res> {
         let ribs = self.ribs[namespace].iter();
 
         for rib in ribs.rev() {
-            if let Some(res) = rib.bindings.get(&ident.symbol) {
+            if let Some(res) = rib.bindings.get(path) {
                 return Some(*res);
             }
         }
@@ -99,11 +99,15 @@ impl<'ast, 'hir, 'gcx> ResolverCtx {
         let mut bindings: HashMap<String, Res> = HashMap::new();
 
         for rib in ribs {
-            bindings.extend(
-                rib.bindings
-                    .iter()
-                    .map(|(&symbol, res)| (ctx.symbols.resolve(symbol).unwrap(), *res)),
-            );
+            bindings.extend(rib.bindings.iter().map(|(path, res)| {
+                (
+                    path.iter()
+                        .map(|symbol| ctx.symbols.resolve(*symbol).unwrap())
+                        .intersperse(String::from("::"))
+                        .collect(),
+                    *res,
+                )
+            }));
         }
 
         bindings

@@ -1,6 +1,7 @@
 use dust_ast::Module;
+use utils::Symbol;
 
-use crate::{LowerKrate, Namespace::ValueNS, Res, Rib, RibKind};
+use crate::{LowerKrate, Namespace::ValueNS, Res, RibKind};
 
 /// Recursively expands the modules' items into the namespace,
 /// calls f,
@@ -16,7 +17,7 @@ where
     F: FnOnce(&mut LowerKrate<'ast, 'hir, 'gcx>) -> T,
 {
     low.with_rib(ValueNS, RibKind::Module, |low| {
-        populate_namespace_with_module(module, low);
+        populate_namespace_with_module(Vec::new(), module, low);
 
         f(low)
     })
@@ -25,6 +26,7 @@ where
 /// Recursively expands the modules' items into the namespace
 /// without cleaning up
 fn populate_namespace_with_module<'ast, 'hir, 'gcx>(
+    depth: Vec<Symbol>,
     module: &'ast Module<'gcx, 'ast>,
     low: &mut LowerKrate<'ast, 'hir, 'gcx>,
 ) {
@@ -32,10 +34,14 @@ fn populate_namespace_with_module<'ast, 'hir, 'gcx>(
     for &item in module.items.iter() {
         if let dust_ast::ItemType::Func(func) = item.r#type {
             // add to the current rib associated with this module
+
+            let mut depth = depth.clone();
+            depth.push(func.ident.symbol);
+
             low.last_rib_mut(ValueNS)
                 .unwrap()
                 .bindings
-                .insert(func.ident.symbol, Res::Func(func.id));
+                .insert(depth.into(), Res::Func(func.id));
         }
     }
 
@@ -43,12 +49,10 @@ fn populate_namespace_with_module<'ast, 'hir, 'gcx>(
     // (which may refer back up to the function signatures of this module)
     for &item in module.items.iter() {
         if let dust_ast::ItemType::Module(module) = item.r#type {
-            low.resolver.ribs[ValueNS].push(Rib {
-                bindings: Default::default(),
-                kind: RibKind::Module,
-            });
+            let mut depth = depth.clone();
+            depth.push(module.ident);
 
-            populate_namespace_with_module(module, low);
+            populate_namespace_with_module(depth, module, low);
         }
     }
 
