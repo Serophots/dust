@@ -1,11 +1,14 @@
+mod second;
+
 fn main(n) {
     let five = 5;
 
     let one = sub::sub(five,3);
-
     let two = sub::but_add::add(five, 3);
+    let three = second::sub::sub(five, 3);
+    let four = second::add::add(five, 3);
 
-    one + two
+    one + two + three + four // 20
 }
 
 mod sub {

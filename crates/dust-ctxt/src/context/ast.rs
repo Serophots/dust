@@ -11,6 +11,7 @@ where
 {
     pub gcx: GblCtxt<'gcx>,
     pub arena: &'ast Bump,
+    /// Specifies the path and symbol of the root file.
     /// None opts out of module resolution on the file system
     pub root: Option<(Symbol, &'ast Utf8Path)>,
 }

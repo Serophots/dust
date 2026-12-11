@@ -17,8 +17,10 @@ mod tests;
 pub use parser::*;
 pub use visitors::Visitor;
 
-/// An AST level crate:
-/// A collection of files parsed as AST making up a project
+/// A crate at the AST level.
+/// The root file is represented by a top level module,
+/// All sub-modules (files or inline) exist as children
+/// of this root module.
 #[derive(PartialEq, serde::Serialize)]
 pub struct Krate<'gcx, 'ast> {
     pub root: &'ast mut Module<'gcx, 'ast>,
@@ -62,39 +64,37 @@ fn parse_sub_module<'ast, 'gcx>(
 
 /// Resolve a module (`&[Symbol]`) into its file path
 fn parse_sub_path<'ast, 'gcx>(path: &[Symbol], ctx: AstCtx<'ast, 'gcx>) -> Option<&'ast Utf8Path> {
-    let root = ctx.expect_root();
+    let &(_root, root_path) = ctx.expect_root();
 
-    if path.is_empty() {
-        return Some(root.1);
-    }
-
-    let last = path.last().unwrap();
+    let Some(last) = path.last() else {
+        return Some(root_path);
+    };
     let remaining = &path[0..path.len() - 1];
 
-    let mut filepath = root.1.to_owned();
-    filepath.pop();
+    let mut path = root_path.to_owned();
+    path.pop();
 
     for x in remaining.iter().copied() {
-        filepath.push(ctx.gcx.symbols.resolve(x).unwrap());
+        path.push(ctx.gcx.symbols.resolve(x).unwrap());
     }
 
     // Try, in order
     // 1. foo/bar/last_ident.dst
     {
-        let mut filepath = filepath.clone();
-        filepath.push(format!("{}.dst", ctx.gcx.symbols.resolve(*last).unwrap()));
-        if filepath.is_file() {
-            return Some(ctx.arena.alloc(filepath));
+        let mut path = path.clone();
+        path.push(format!("{}.dst", ctx.gcx.symbols.resolve(*last).unwrap()));
+        if path.is_file() {
+            return Some(ctx.arena.alloc(path));
         }
     }
 
     // 2. foo/bar/last_ident/mod.dst
     {
-        let mut filepath = filepath;
-        filepath.push(ctx.gcx.symbols.resolve(*last).unwrap());
-        filepath.push("mod.dst");
-        if filepath.is_file() {
-            return Some(ctx.arena.alloc(filepath));
+        let mut path = path;
+        path.push(ctx.gcx.symbols.resolve(*last).unwrap());
+        path.push("mod.dst");
+        if path.is_file() {
+            return Some(ctx.arena.alloc(path));
         }
     }
 

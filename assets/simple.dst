@@ -1,20 +1,23 @@
+mod add;
+
 fn main(n) {
-    triple_sum(double(2 * foo()), double(1))
+    let five = 5;
+
+    let one = sub::sub(five,3);
+
+    let two = sub::but_add::add(five, 3);
+
+    one + two
 }
 
-fn foo() {
-    let x = 2;
-    let y = 4;
-    let z = { x * y };
+mod sub {
+    mod but_add {
+        fn add(a,b) {
+            a + 2 * b
+        }
+    }
 
-    x * y * z
-    // returns 64
-}
-
-fn double(n) {
-    2.0 * n
-}
-
-fn triple_sum(a, b) {
-    3.0 * a + 3.0 * b
+    fn sub(a,b) {
+        a - 2 * b
+    }
 }

@@ -1,9 +1,9 @@
 use miette::SourceSpan;
 use utils::{BinaryOp, Box, Ident, Lit, NodeId, UnaryOp};
 
-// A module exists in the AST only for namespace scoping
-// so we don't need to include it in the HIR.
-
+/// A crate at the HIR level exists just as a collection
+/// of functions: namespace resolution and module scoping
+/// has been completed and discarded.
 #[derive(Clone, PartialEq, serde::Serialize, derive_generic_visitor::Drive, Debug)]
 pub struct Krate<'hir> {
     pub main: &'hir Func<'hir>,
