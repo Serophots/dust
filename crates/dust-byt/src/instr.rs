@@ -163,10 +163,10 @@ impl Instruction {
         let comment = match self {
             Instruction::Abc { operation, a, b, c } => match operation {
                 OpAbc::Move => Some(format!("R({a}) := R({b})")),
-                OpAbc::Add => None,
-                OpAbc::Sub => None,
-                OpAbc::Mul => None,
-                OpAbc::Div => None,
+                OpAbc::Add => Some(format!("R({a}) := R({b}) + R({c})")),
+                OpAbc::Sub => Some(format!("R({a}) := R({b}) - R({c})")),
+                OpAbc::Mul => Some(format!("R({a}) := R({b}) * R({c})")),
+                OpAbc::Div => Some(format!("R({a}) := R({b}) / R({c})")),
                 OpAbc::Eq => None,
                 OpAbc::NEq => None,
                 OpAbc::Greater => None,
@@ -177,24 +177,20 @@ impl Instruction {
                 OpAbc::Or => None,
                 OpAbc::Call => None,
             },
-            Instruction::ABx {
-                operation,
-                a: _,
-                bx,
-            } => match operation {
+            Instruction::ABx { operation, a, bx } => match operation {
                 OpABx::LoadK => {
                     let r#const = func.consts[*bx as usize];
 
                     Some(match r#const {
-                        Lit::Number(f) => format!("; {}", f),
+                        Lit::Number(f) => format!("R({a}) := {}", f),
                         Lit::String(symbol) => {
-                            format!("; \"{}\"", ctx.symbols.resolve(symbol).unwrap())
+                            format!("R({a}) := \"{}\"", ctx.symbols.resolve(symbol).unwrap())
                         }
                         Lit::Bool(b) => match b {
-                            true => format!("; TRUE"),
-                            false => format!("; FALSE"),
+                            true => format!("R({a}) := TRUE"),
+                            false => format!("R({a}) := FALSE"),
                         },
-                        Lit::Nil => format!("; NIL"),
+                        Lit::Nil => format!("R({a}) := NIL"),
                     })
                 }
                 OpABx::LoadNil => Some(format!("; NIL")),
