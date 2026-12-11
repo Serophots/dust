@@ -17,73 +17,134 @@ expression: ast
               {
                 "vis": null,
                 "type": {
-                  "Func": {
-                    "ident": {
-                      "symbol": 1,
-                      "span": {
-                        "offset": 3,
-                        "length": 3
-                      }
-                    },
-                    "block": {
-                      "stmts": [],
-                      "expr": {
-                        "Literal": {
-                          "lit": {
-                            "Number": 1.0
-                          },
-                          "span": {
-                            "offset": 11,
-                            "length": 3
+                  "Module": {
+                    "ident": 2,
+                    "ident_span": null,
+                    "items": [
+                      {
+                        "vis": null,
+                        "type": {
+                          "Func": {
+                            "ident": {
+                              "symbol": 2,
+                              "span": {
+                                "offset": 3,
+                                "length": 3
+                              }
+                            },
+                            "block": {
+                              "stmts": [],
+                              "expr": {
+                                "Literal": {
+                                  "lit": {
+                                    "Number": 1.0
+                                  },
+                                  "span": {
+                                    "offset": 11,
+                                    "length": 3
+                                  }
+                                }
+                              },
+                              "span": {
+                                "offset": 9,
+                                "length": 7
+                              }
+                            },
+                            "params": [],
+                            "span": {
+                              "offset": 0,
+                              "length": 16
+                            },
+                            "id": 0
                           }
+                        },
+                        "span": {
+                          "offset": 0,
+                          "length": 16
                         }
-                      },
-                      "span": {
-                        "offset": 9,
-                        "length": 7
                       }
-                    },
-                    "params": [],
+                    ],
                     "span": {
                       "offset": 0,
                       "length": 16
-                    },
-                    "id": 0
+                    }
                   }
                 },
                 "span": {
                   "offset": 0,
                   "length": 16
                 }
-              }
-            ],
-            "span": {
-              "offset": 0,
-              "length": 16
-            }
-          }
-        },
-        "span": {
-          "offset": 0,
-          "length": 16
-        }
-      },
-      {
-        "vis": null,
-        "type": {
-          "Module": {
-            "ident": 2,
-            "ident_span": null,
-            "items": [
+              },
+              {
+                "vis": null,
+                "type": {
+                  "Module": {
+                    "ident": 3,
+                    "ident_span": null,
+                    "items": [
+                      {
+                        "vis": null,
+                        "type": {
+                          "Func": {
+                            "ident": {
+                              "symbol": 3,
+                              "span": {
+                                "offset": 3,
+                                "length": 3
+                              }
+                            },
+                            "block": {
+                              "stmts": [],
+                              "expr": {
+                                "Literal": {
+                                  "lit": {
+                                    "Number": 3.0
+                                  },
+                                  "span": {
+                                    "offset": 11,
+                                    "length": 3
+                                  }
+                                }
+                              },
+                              "span": {
+                                "offset": 9,
+                                "length": 7
+                              }
+                            },
+                            "params": [],
+                            "span": {
+                              "offset": 0,
+                              "length": 16
+                            },
+                            "id": 1
+                          }
+                        },
+                        "span": {
+                          "offset": 0,
+                          "length": 16
+                        }
+                      }
+                    ],
+                    "span": {
+                      "offset": 0,
+                      "length": 16
+                    }
+                  }
+                },
+                "span": {
+                  "offset": 0,
+                  "length": 16
+                }
+              },
               {
                 "vis": null,
                 "type": {
                   "Func": {
                     "ident": {
-                      "symbol": 2,
+                      "symbol": 0,
                       "span": {
-                        "offset": 3,
-                        "length": 3
+                        "offset": 22,
+                        "length": 4
                       }
                     },
                     "block": {
@@ -91,84 +152,42 @@ expression: ast
                       "expr": {
                         "Literal": {
                           "lit": {
-                            "Number": 3.0
+                            "Number": 0.0
                           },
                           "span": {
-                            "offset": 11,
+                            "offset": 31,
                             "length": 3
                           }
                         }
                       },
                       "span": {
-                        "offset": 9,
+                        "offset": 29,
                         "length": 7
                       }
                     },
                     "params": [],
                     "span": {
-                      "offset": 0,
-                      "length": 16
+                      "offset": 19,
+                      "length": 17
                     },
-                    "id": 1
+                    "id": 2
                   }
                 },
                 "span": {
-                  "offset": 0,
-                  "length": 16
+                  "offset": 19,
+                  "length": 17
                 }
               }
             ],
             "span": {
               "offset": 0,
-              "length": 16
+              "length": 36
             }
           }
         },
         "span": {
           "offset": 0,
-          "length": 16
-        }
-      },
-      {
-        "vis": null,
-        "type": {
-          "Func": {
-            "ident": {
-              "symbol": 3,
-              "span": {
-                "offset": 22,
-                "length": 4
-              }
-            },
-            "block": {
-              "stmts": [],
-              "expr": {
-                "Literal": {
-                  "lit": {
-                    "Number": 0.0
-                  },
-                  "span": {
-                    "offset": 31,
-                    "length": 3
-                  }
-                }
-              },
-              "span": {
-                "offset": 29,
-                "length": 7
-              }
-            },
-            "params": [],
-            "span": {
-              "offset": 19,
-              "length": 17
-            },
-            "id": 2
-          }
-        },
-        "span": {
-          "offset": 19,
-          "length": 17
+          "length": 36
         }
       }
     ],

@@ -44,10 +44,10 @@ pub fn parse_root<'ast, 'gcx>(ctx: AstCtx<'ast, 'gcx>) -> Result<&'ast Krate<'gc
 
 /// Resolve a module (`&[Symbol]`) into an AST Module
 fn parse_sub_module<'ast, 'gcx>(
-    path: &[Symbol],
+    path: Vec<Symbol>,
     ctx: AstCtx<'ast, 'gcx>,
 ) -> Result<&'ast Module<'gcx, 'ast>> {
-    let filepath = parse_sub_path(path, ctx).ok_or_else(|| {
+    let filepath = parse_sub_path(&path[1..], ctx).ok_or_else(|| {
         miette::miette!(
             "Could not resolve the module {:?} into a valid dust file",
             path
@@ -56,7 +56,7 @@ fn parse_sub_module<'ast, 'gcx>(
 
     let source: &'gcx str = read_to_string(filepath, ctx);
 
-    Ok(Parser::<'gcx, 'ast>::new(source, Vec::from(path), ctx).parse(ctx)?)
+    Ok(Parser::<'gcx, 'ast>::new(source, path, ctx).parse(ctx)?)
 }
 
 /// Resolve a module (`&[Symbol]`) into its file path

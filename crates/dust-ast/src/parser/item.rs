@@ -196,7 +196,7 @@ where
                 let mut path = self.path.clone();
                 path.push(ident.symbol);
 
-                let module: &'ast Module<'gcx, 'ast> = crate::parse_sub_module(&path[1..], ctx)?;
+                let module: &'ast Module<'gcx, 'ast> = crate::parse_sub_module(path, ctx)?;
                 Ok(module)
             }
             _ => {

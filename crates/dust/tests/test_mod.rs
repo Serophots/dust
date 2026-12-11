@@ -35,7 +35,7 @@ impl<'gcx> dust::compiler::Compiler<'gcx> for Compiler {
 fn test_mod() -> Result<()> {
     let dir = {
         let mut dir = workspace_dir();
-        dir.push("assets/tests/ast-parser/mod.dst");
+        dir.push("assets/tests/ast-parser/root.dst");
         dir
     };
 
